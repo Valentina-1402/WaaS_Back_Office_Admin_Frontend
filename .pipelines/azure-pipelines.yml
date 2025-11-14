@@ -1,0 +1,125 @@
+name: waasbackoffice-frontend-service
+
+trigger:
+  branches:
+    include:
+      - dev
+      - staging
+      - master
+  paths:
+    include:
+      - '*'
+
+variables:
+- name: dockerRegistryServiceConnection
+  value: 'CafeOne ACR'
+- name: imageRepository
+  value: 'waasbackoffice-frontend'
+- name: manifestRepoUrl
+  value: 'https://C-One@dev.azure.com/C-One/Wallet_as_a_Service/_git/WaaS_Back_Office_Admin_Frontend_Manifest'
+- name: manifestBranch
+  value: 'main'
+- name: manifestRepoName
+  value: 'WaaS_Back_Office_Admin_Frontend_Manifest'
+- name: manifestDirectory
+  value: 'WaaS_Back_Office_Admin_Frontend_Manifest'
+- name: patToken
+  value: $(FRONTEND_MANIFEST_REPO_PAT)
+
+jobs:
+- job: BuildAndPush
+  pool:
+    vmImage: 'ubuntu-latest'
+  steps:
+  - checkout: self
+    persistCredentials: true
+
+  - script: |
+      if [ "$(Build.SourceBranch)" = "refs/heads/master" ]; then
+        echo "##vso[task.setvariable variable=ENVIRONMENT]prod"
+      elif [ "$(Build.SourceBranch)" = "refs/heads/staging" ]; then
+        echo "##vso[task.setvariable variable=ENVIRONMENT]staging"
+      else
+        echo "##vso[task.setvariable variable=ENVIRONMENT]dev"
+      fi
+      echo "##vso[task.setvariable variable=DEPLOY_PATH]k8s/$(ENVIRONMENT)"
+    name: setVariables
+    displayName: 'Set Environment Variables'
+
+  - bash: |
+      echo "Decoding base64 secrets into appropriate .env file..."
+      if [ "$(Build.SourceBranch)" = "refs/heads/master" ]; then
+        echo "$ENV_PROD" | base64 --decode > .env.local
+        echo ".env.local created."
+      elif [ "$(Build.SourceBranch)" = "refs/heads/staging" ]; then
+        echo "$ENV_STAGING" | base64 --decode > .env.local
+        echo ".env.local created."
+      else
+        echo "$ENV_DEV" | base64 --decode > .env.local
+        echo ".env.local created."
+      fi
+      cat .env.local
+    displayName: 'Decode and write .env file'
+    env:
+      ENV_DEV: $(ENV_DEV)
+      ENV_STAGING: $(ENV_STAGING)
+      ENV_PROD: $(ENV_PROD)
+
+  - task: Docker@2
+    displayName: Build Docker image
+    inputs:
+      containerRegistry: $(dockerRegistryServiceConnection)
+      repository: $(imageRepository)
+      command: build
+      Dockerfile: '**/Dockerfile'
+      tags: |
+        $(ENVIRONMENT)-$(Build.BuildId)
+
+  - task: Docker@2
+    displayName: Push Docker image
+    inputs:
+      containerRegistry: $(dockerRegistryServiceConnection)
+      repository: $(imageRepository)
+      command: push
+      tags: |
+        $(ENVIRONMENT)-$(Build.BuildId)
+
+  # - task: Bash@3
+  #   displayName: 'Clone Private Manifest Repo'
+  #   inputs:
+  #     targetType: 'inline'
+  #     script: |
+  #       echo "Cloning manifest repository..."
+  #       git clone "https://$(patToken)@dev.azure.com/C-One/Wallet_as_a_Service/_git/WaaS_Back_Office_Admin_Frontend_Manifest" $(manifestRepoName)
+  #       cd $(manifestRepoName)
+  #       git checkout $(manifestBranch)
+  #       git pull origin $(manifestBranch)
+  #       ls -latr
+
+  # - task: Bash@3
+  #   displayName: 'Update Kubernetes manifests and commit changes'
+  #   inputs:
+  #     targetType: 'inline'
+  #     script: |
+  #       echo "Environment: $(ENVIRONMENT)"
+  #       echo "Deploy Path: $(DEPLOY_PATH)"
+  #       cd $(manifestRepoName) 
+
+  #       DEPLOY_FILE="k8s/$(ENVIRONMENT)/deployment.yml"
+  #       echo "Updating file: $DEPLOY_FILE"
+
+  #       if [ -f "$DEPLOY_FILE" ]; then
+  #         sed -i "s|image: cafeone.azurecr.io/waasbackoffice-frontend:.*|image: cafeone.azurecr.io/waasbackoffice-frontend:$(ENVIRONMENT)-$(Build.BuildId)|g" "$DEPLOY_FILE"
+  #         echo "Deployment file updated successfully"
+  #       else
+  #         echo "Error: Deployment file not found at $DEPLOY_FILE"
+  #         exit 1
+  #       fi
+
+  #       git config --global user.name "Azure DevOps Pipeline"
+  #       git config --global user.email "devops@yourcompany.com"
+
+  #       git add "$DEPLOY_FILE"
+  #       git commit -m "Updated image tag to $(ENVIRONMENT)-$(Build.BuildId) [skip ci]"
+
+  #       git push origin $(manifestBranch)

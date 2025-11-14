@@ -1,0 +1,26 @@
+const routesPath = {
+  SIGNIN_ROUTE: "signin",
+  OTP_VERIFICATION_ROUTE: "otp-verification",
+  WELCOME_PAGE: "welcome-page",
+  RESET_PASSWORD: "reset-password",
+  RESET_PASSWORD_OTP: "reset-password-otp",
+  CREATE_PASSWORD: "create-password",
+  RESET_PASSWORD_SUCCESS: "reset-password-success",
+  COMPLETE_PROFILE: "complete-profile",
+  SIGNUP_ROUTE: "signup",
+  LOGOUT: "logout",
+  DASHBOARD_ROUTE: "dashboard",
+  ORGANIZATIONS_ROUTE: "organizations",
+  CUSTOMER_ROUTE: "customer",
+  CUSTOMERS_ROUTE: "customers",
+  TRANSACTIONS_ROUTE: "transactions",
+  WALLETS_ROUTE: "wallets",
+  CHARGES_ROUTE: "charges",
+  POS_ROUTE: "pos",
+  CARDS_ROUTE: "cards",
+  TEAMS_MANAGEMENT_ROUTE: "teams-management",
+  DOCUMENTATION_ROUTE: "document",
+  SUPPORT_ROUTE: "support",
+};
+
+export default routesPath;

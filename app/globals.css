@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@font-face {
+  font-family: 'Hellix';
+  src: url('/fonts/Hellix-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hellix';
+  src: url('/fonts/Hellix-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hellix';
+  src: url('/fonts/Hellix-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+:root {
+  --background: 0, 0%, 100%; /* White */
+  --foreground: 0, 0%, 12%; /* Dark text */
+
+  --card: 0, 0%, 100%;
+  --card-foreground: 0, 0%, 12%; 
+
+  --popover: 0, 0%, 100%;
+  --popover-foreground: 0, 0%, 12%;
+
+  --primary: 258, 41%, 57%; /* Purple */
+  --primary-foreground: 0, 0%, 100%;
+  --primary-two: 254, 75%, 21%; /* Dark Purple */
+  --primary-text: 221, 21%, 35%; /* Dark Purple */
+
+  --secondary: 30, 70%, 80%;
+  /* --secondary-foreground: 0, 0%, 12%; */
+  --secondary-foreground: 252, 63%, 97%, 0.897;
+
+  --muted: 249, 100%, 99%;
+  --muted-foreground: 0, 0%, 49%;
+
+  --accent: 285, 50%, 80%;
+  --accent-foreground: 0, 0%, 12%;
+
+  --destructive: 0, 84%, 60%;
+  --destructive-foreground: 0, 0%, 100%;
+
+  --border: 0, 0%, 49%;
+  --border-two: 39, 10%, 66%;
+  --input: 285, 50%, 85%;
+  --ring: 258, 41%, 57%;
+
+  --chart-1: 258, 41%, 57%;
+  --chart-2: 30, 70%, 80%;
+  --chart-3: 285, 40%, 85%;
+  --chart-4: 0, 84%, 60%;
+  --chart-5: 285, 50%, 80%;
+
+  --bg-color-active: 120, 48%, 95%;
+  --text-color-active: 123, 55%, 46%; 
+  --bg-color-inactive: 3, 100%, 96%;
+  --text-color-inactive: 5, 100%, 58%; 
+  --bg-color-pending: 42, 100%, 95%;
+  --text-color-pending: 42, 100%, 50%; 
+}
+
+/* Dark Mode */
+/* .dark {
+  --background: 0, 0%, 12%;
+  --foreground: 0, 0%, 100%;
+
+  --card: 0, 0%, 15%;
+  --card-foreground: 0, 0%, 100%;
+
+  --popover: 0, 0%, 18%;
+  --popover-foreground: 0, 0%, 100%;
+} */
+
+@layer base {
+  :root {
+    --sidebar-background: 0, 0%, 100%;
+    --sidebar-foreground: 0, 0%, 49%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 254, 75%, 21%;
+    --sidebar-accent-foreground: 0, 0%, 100%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+  /* .dark {
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  } */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
